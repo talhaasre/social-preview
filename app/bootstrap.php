@@ -69,6 +69,13 @@ function sp_config()
         $config['uploads_dir'] = sp_private_dir() . '/social-preview-uploads';
     }
     $config['uploads_dir'] = rtrim($config['uploads_dir'], '/\\');
+    // Settings files made before the rename still say AsrePreview.
+    if (strcasecmp($config['app_name'], 'AsrePreview') === 0) {
+        $config['app_name'] = 'Preview';
+    }
+    if (stripos($config['mail_from_name'], 'AsrePreview') !== false) {
+        $config['mail_from_name'] = '';
+    }
     if ($config['mail_from_name'] === '') {
         $config['mail_from_name'] = $config['app_name'] . ' by ' . $config['company_name'];
     }

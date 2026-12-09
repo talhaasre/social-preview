@@ -169,17 +169,27 @@ function pv_send_code(PDO $pdo, array $a, $purpose)
     $pdo->prepare("INSERT INTO pv_email_codes (account_id, purpose, code_hash, expires_at) VALUES (?, ?, ?, NOW() + INTERVAL 15 MINUTE)")
         ->execute([$a['id'], $purpose, password_hash($code, PASSWORD_DEFAULT)]);
 
-    $what = $purpose === 'reset' ? 'reset your ' . PV_FULL . ' password' : 'confirm your ' . PV_FULL . ' account';
+    $reset = $purpose === 'reset';
+    $what = $reset ? 'reset your ' . PV_FULL . ' password' : 'confirm your ' . PV_FULL . ' account';
     $subject = $code . ' is your ' . PV_FULL . ' code';
-    $text = "Hi,\n\nUse this code to $what: $code\n\nIt expires in 15 minutes. If you didn't ask for it, you can ignore this email.\n\n" . PV_FULL . "\n" . pv_url();
-    $html = '<!DOCTYPE html><html><body style="margin:0;background:#f3f4f8;font-family:Arial,Helvetica,sans-serif;color:#101418;">'
-        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px;">'
-        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#fff;border-radius:12px;"><tr><td style="padding:28px;">'
-        . '<p style="margin:0 0 14px;font-size:15px;">Use this code to ' . e($what) . ':</p>'
-        . '<p style="margin:0 0 18px;font-size:32px;font-weight:bold;letter-spacing:8px;">' . e($code) . '</p>'
-        . '<p style="margin:0;font-size:13px;color:#5b6672;">It expires in 15 minutes. If you didn\'t ask for it, you can ignore this email.</p>'
-        . '<p style="margin:18px 0 0;font-size:13px;color:#5b6672;">' . e(PV_FULL) . '</p>'
-        . '</td></tr></table></td></tr></table></body></html>';
+    $first = trim(explode(' ', trim((string) ($a['full_name'] ?? '')))[0] ?? '');
+    $hi = $first !== '' ? 'Hi ' . $first . ',' : 'Hi,';
+    $openUrl = pv_url($reset ? 'forgot.php' : 'verify.php');
+    $text = "$hi\n\nUse this code to $what:\n\n    $code\n\nIt expires in 15 minutes. Enter it here: $openUrl\n\n"
+        . "If you didn't ask for it, you can ignore this email. Nobody can sign in without the code.\n\n"
+        . PV_FULL . "\n" . pv_url();
+    $html = pv_email_layout(
+        $reset ? 'Reset your password' : 'Confirm your email',
+        $code . ' is your code. It expires in 15 minutes.',
+        '<p style="margin:0 0 8px;font-size:16px;line-height:24px;color:#101418;">' . e($hi) . '</p>'
+        . '<p style="margin:0 0 24px;font-size:16px;line-height:24px;color:#3d4650;">Use this code to ' . e($what) . '.</p>'
+        . pv_email_code($code)
+        . '<p style="margin:16px 0 28px;font-size:14px;line-height:20px;color:#5b6672;text-align:center;">The code expires in <strong style="color:#101418;">15 minutes</strong>.</p>'
+        . '<table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:0 auto 8px;"><tr><td style="border-radius:10px;background:#101418;">'
+        . '<a href="' . e($openUrl) . '" style="display:inline-block;padding:13px 26px;font-size:15px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:10px;">' . ($reset ? 'Reset password' : 'Enter the code') . '</a>'
+        . '</td></tr></table>',
+        'If you didn\'t ask for this, you can ignore this email. Nobody can ' . ($reset ? 'change your password' : 'use your email') . ' without the code.'
+    );
     try {
         [$headers, $body] = mail_build_message($a['email'], $subject, $html, $text, [
             'From' => mail_format_address(mailer_from_address(), PV_FULL),
@@ -192,6 +202,48 @@ function pv_send_code(PDO $pdo, array $a, $purpose)
         return 'We could not send the email right now. Please try again in a few minutes.';
     }
     return '';
+}
+
+/** One 6-digit code as large, spaced boxes that also read well in plain clients. */
+function pv_email_code($code)
+{
+    $cells = '';
+    foreach (str_split($code) as $i => $d) {
+        $cells .= ($i === 3 ? '<td style="width:10px;"></td>' : '')
+            . '<td style="padding:0 3px;"><div style="width:44px;height:56px;line-height:56px;border-radius:10px;background:#fff7d1;border:1px solid #ffd84a;'
+            . 'font-family:\'SFMono-Regular\',Menlo,Consolas,monospace;font-size:30px;font-weight:bold;color:#101418;text-align:center;">' . e($d) . '</div></td>';
+    }
+    return '<table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:0 auto;"><tr>' . $cells . '</tr></table>';
+}
+
+/** Shared email frame: logo, white card, footer. Table layout for Gmail and Outlook. */
+function pv_email_layout($heading, $preheader, $bodyHtml, $footNote)
+{
+    $co = sp_config()['company_name'];
+    $coUrl = rtrim(sp_config()['company_url'], '/');
+    $logo = '<table role="presentation" cellpadding="0" cellspacing="0"><tr>'
+        . '<td style="width:22px;height:34px;border-radius:6px;background:#101418;padding:4px 3px 8px;" valign="top"><div style="width:16px;height:20px;border-radius:2px;background:#ffd84a;"></div></td>'
+        . '<td style="padding-left:10px;font-size:18px;font-weight:bold;color:#101418;">' . e(PV_NAME) . ' <span style="font-size:13px;font-weight:normal;color:#5b6672;">by ' . e($co) . '</span></td>'
+        . '</tr></table>';
+    return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        . '<meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>' . e($heading) . '</title></head>'
+        . '<body style="margin:0;padding:0;background:#f2f4f7;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;">'
+        . '<div style="display:none;max-height:0;overflow:hidden;opacity:0;">' . e($preheader) . '</div>'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f4f7;"><tr><td align="center" style="padding:32px 14px;">'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;">'
+        . '<tr><td style="padding:0 4px 18px;"><a href="' . e(pv_url()) . '" style="text-decoration:none;">' . $logo . '</a></td></tr>'
+        . '<tr><td style="background:#ffffff;border-radius:16px;border:1px solid #e3e7eb;overflow:hidden;">'
+        . '<div style="height:6px;background:#ffd84a;border-radius:16px 16px 0 0;"></div>'
+        . '<div style="padding:32px 32px 30px;">'
+        . '<h1 style="margin:0 0 20px;font-size:24px;line-height:30px;font-weight:800;color:#101418;">' . e($heading) . '</h1>'
+        . $bodyHtml
+        . '</div>'
+        . '<div style="padding:18px 32px;background:#f8f9fb;border-top:1px solid #eef0f3;border-radius:0 0 16px 16px;font-size:13px;line-height:19px;color:#5b6672;">' . e($footNote) . '</div>'
+        . '</td></tr>'
+        . '<tr><td style="padding:20px 8px 0;text-align:center;font-size:12px;line-height:18px;color:#8a94a0;">'
+        . 'See Instagram posts before they go live. <a href="' . e(pv_url()) . '" style="color:#5b6672;">' . e(preg_replace('#^https?://#', '', rtrim(pv_url(), '/'))) . '</a><br>'
+        . 'Made by <a href="' . e($coUrl) . '/?utm_source=preview_email" style="color:#5b6672;">' . e($co) . '</a>, Mumbai'
+        . '</td></tr></table></td></tr></table></body></html>';
 }
 
 function pv_check_code(PDO $pdo, $accountId, $purpose, $code)
