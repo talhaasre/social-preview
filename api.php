@@ -1,5 +1,5 @@
 <?php
-// api.php: JSON endpoints for the AsrePreview editor (app.php).
+// api.php: JSON endpoints for the Preview by Asresoft editor (app.php).
 // Every call needs a signed-in, confirmed account. Changes need the CSRF
 // token in the X-CSRF-Token header.
 require __DIR__ . '/app/bootstrap.php';

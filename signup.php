@@ -1,5 +1,5 @@
 <?php
-// signup.php: create a free AsrePreview account.
+// signup.php: create a free Preview by Asresoft account.
 require __DIR__ . '/app/bootstrap.php';
 
 if (($a = pv_account($pdo)) && $a['email_verified_at']) {

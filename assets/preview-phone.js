@@ -1,4 +1,4 @@
-/* AsrePreview phone renderer: draws a post the way Instagram shows it.
+/* Preview by Asresoft phone renderer: draws a post the way Instagram shows it.
  * Used by the editor (preview/app.php) and the client link page (p.php).
  *
  *   const ph = PVPhone.mount(element, {grid: true, emptyHTML: '...'});

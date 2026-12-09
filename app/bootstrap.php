@@ -48,7 +48,7 @@ function sp_config()
     $config = array_merge([
         'db_host' => '127.0.0.1', 'db_port' => '3306', 'db_name' => '', 'db_user' => '', 'db_pass' => '',
         'app_url' => '',
-        'app_name' => 'AsrePreview',
+        'app_name' => 'Preview',
         'company_name' => 'Asresoft',
         'company_url' => 'https://asresoft.com',
         'contact_url' => 'https://asresoft.com/#contact',
@@ -70,7 +70,7 @@ function sp_config()
     }
     $config['uploads_dir'] = rtrim($config['uploads_dir'], '/\\');
     if ($config['mail_from_name'] === '') {
-        $config['mail_from_name'] = $config['app_name'];
+        $config['mail_from_name'] = $config['app_name'] . ' by ' . $config['company_name'];
     }
     return $config;
 }

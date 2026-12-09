@@ -1,0 +1,9 @@
+# Settings with passwords: never commit
+config/config.php
+private/
+
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.DS_Store

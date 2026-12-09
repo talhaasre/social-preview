@@ -9,6 +9,8 @@
 // secret read-only link (/p/<token>) to send to the client.
 
 define('PV_NAME', sp_config()['app_name']);
+// The full name, e.g. "Preview by Asresoft", wherever the name stands alone.
+define('PV_FULL', PV_NAME . ' by ' . sp_config()['company_name']);
 
 /** Limits, overridable in private/config.php. */
 function pv_limits()
@@ -159,7 +161,7 @@ function pv_send_code(PDO $pdo, array $a, $purpose)
         return 'Too many codes were requested. Please try again in an hour.';
     }
     if (!mailer_configured()) {
-        error_log('AsrePreview: SMTP is not configured, cannot send codes.');
+        error_log('Preview: SMTP is not configured, cannot send codes.');
         return 'We could not send the email right now. Please try again later.';
     }
     $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
@@ -167,26 +169,26 @@ function pv_send_code(PDO $pdo, array $a, $purpose)
     $pdo->prepare("INSERT INTO pv_email_codes (account_id, purpose, code_hash, expires_at) VALUES (?, ?, ?, NOW() + INTERVAL 15 MINUTE)")
         ->execute([$a['id'], $purpose, password_hash($code, PASSWORD_DEFAULT)]);
 
-    $what = $purpose === 'reset' ? 'reset your ' . PV_NAME . ' password' : 'confirm your ' . PV_NAME . ' account';
-    $subject = $code . ' is your ' . PV_NAME . ' code';
-    $text = "Hi,\n\nUse this code to $what: $code\n\nIt expires in 15 minutes. If you didn't ask for it, you can ignore this email.\n\n" . PV_NAME . " by " . sp_config()['company_name'] . "\n" . pv_url();
+    $what = $purpose === 'reset' ? 'reset your ' . PV_FULL . ' password' : 'confirm your ' . PV_FULL . ' account';
+    $subject = $code . ' is your ' . PV_FULL . ' code';
+    $text = "Hi,\n\nUse this code to $what: $code\n\nIt expires in 15 minutes. If you didn't ask for it, you can ignore this email.\n\n" . PV_FULL . "\n" . pv_url();
     $html = '<!DOCTYPE html><html><body style="margin:0;background:#f3f4f8;font-family:Arial,Helvetica,sans-serif;color:#101418;">'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px;">'
         . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#fff;border-radius:12px;"><tr><td style="padding:28px;">'
         . '<p style="margin:0 0 14px;font-size:15px;">Use this code to ' . e($what) . ':</p>'
         . '<p style="margin:0 0 18px;font-size:32px;font-weight:bold;letter-spacing:8px;">' . e($code) . '</p>'
         . '<p style="margin:0;font-size:13px;color:#5b6672;">It expires in 15 minutes. If you didn\'t ask for it, you can ignore this email.</p>'
-        . '<p style="margin:18px 0 0;font-size:13px;color:#5b6672;">' . e(PV_NAME . ' by ' . sp_config()['company_name']) . '</p>'
+        . '<p style="margin:18px 0 0;font-size:13px;color:#5b6672;">' . e(PV_FULL) . '</p>'
         . '</td></tr></table></td></tr></table></body></html>';
     try {
         [$headers, $body] = mail_build_message($a['email'], $subject, $html, $text, [
-            'From' => mail_format_address(mailer_from_address(), PV_NAME . ' by ' . sp_config()['company_name']),
+            'From' => mail_format_address(mailer_from_address(), PV_FULL),
         ]);
         $m = new SmtpMailer(sp_config());
         $m->send(mailer_from_address(), $a['email'], $headers, $body);
         $m->close();
     } catch (Throwable $e) {
-        error_log('AsrePreview code email failed: ' . $e->getMessage());
+        error_log('Preview code email failed: ' . $e->getMessage());
         return 'We could not send the email right now. Please try again in a few minutes.';
     }
     return '';
@@ -362,7 +364,7 @@ function pv_store_upload(PDO $pdo, array $account, $file, $w = 0, $h = 0)
     }
     $dir = pv_dir();
     if (!is_dir($dir) && !mkdir($dir, 0755, true)) {
-        error_log('AsrePreview: cannot create ' . $dir);
+        error_log('Preview: cannot create ' . $dir);
         return 'The server could not save the file.';
     }
     $name = bin2hex(random_bytes(16)) . '.' . $ext;
@@ -448,7 +450,7 @@ function pv_foot()
 /** The narrow card used by sign-up, sign-in and the code pages. */
 function pv_auth_open($heading, $sub = '')
 {
-    pv_head($heading . ' · ' . PV_NAME, 'pv-auth');
+    pv_head($heading . ' · ' . PV_FULL, 'pv-auth');
     echo '<main class="auth-wrap"><a class="auth-logo" href="' . e(pv_url()) . '">' . e(PV_NAME) . ' <small>by ' . e(sp_config()['company_name']) . '</small></a>'
         . '<div class="auth-card"><h1>' . e($heading) . '</h1>' . ($sub !== '' ? '<p class="muted">' . $sub . '</p>' : '');
 }

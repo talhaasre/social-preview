@@ -1,19 +1,19 @@
 <?php
-// index.php: the public page of AsrePreview (preview.asresoft.com).
+// index.php: the public page of Preview by Asresoft (preview.asresoft.com).
 require __DIR__ . '/app/bootstrap.php';
 
 $acct = pv_account($pdo);
 $co = rtrim(sp_config()['company_url'], '/');
 $canonicalUrl = pv_url();
-$pageTitle = 'AsrePreview: Free Instagram Post Preview & Mockup Tool';
+$pageTitle = 'Preview by Asresoft: Free Instagram Post Preview & Mockup Tool';
 $pageDesc = 'See your Instagram post, carousel, reel or story exactly as it will look in the feed, inside a phone, before you publish. Free. Send your client one link to approve it.';
 
 $faqs = [
-    ['q' => 'Is AsrePreview free?', 'a' => 'Yes. The free plan includes one brand, up to ' . pv_limits()['posts'] . ' posts and ' . pv_limits()['storage_mb'] . ' MB of uploads. Agencies that need previews for several brands can ask us about the team plan.'],
+    ['q' => 'Is Preview by Asresoft free?', 'a' => 'Yes. The free plan includes one brand, up to ' . pv_limits()['posts'] . ' posts and ' . pv_limits()['storage_mb'] . ' MB of uploads. Agencies that need previews for several brands can ask us about the team plan.'],
     ['q' => 'Which Instagram formats can I preview?', 'a' => 'Single image posts in 4:5, 1:1, 3:4 and 1.91:1, carousels of up to 20 slides, reels, stories with several frames, sponsored ads with a button, and the 3:4 profile grid.'],
     ['q' => 'Does my client need an account to see the preview?', 'a' => 'No. Every post gets its own private link. Your client opens it on their phone or computer and swipes through the post. They cannot change anything.'],
     ['q' => 'Why can\'t I change the brand name later?', 'a' => 'The free plan is for one brand. Locking its name and Instagram handle keeps it fair for everyone. You can still change the profile picture and every post.'],
-    ['q' => 'Does AsrePreview post to Instagram?', 'a' => 'No. It never connects to your Instagram account. It only shows how a post will look, so you and your client can check it before you publish.'],
+    ['q' => 'Does Preview by Asresoft post to Instagram?', 'a' => 'No. It never connects to your Instagram account. It only shows how a post will look, so you and your client can check it before you publish.'],
     ['q' => 'Can I see which parts of a reel get covered?', 'a' => 'Yes. Turn on Safe zones on a reel or story to see roughly where Instagram puts its buttons, caption and profile name over your video.'],
 ];
 $faqData = faq_schema($faqs);
@@ -21,7 +21,7 @@ unset($faqData['@context']);
 $pageSchema = ['@context' => 'https://schema.org', '@graph' => [
     [
         '@type' => 'WebApplication',
-        'name' => 'AsrePreview',
+        'name' => 'Preview by Asresoft',
         'url' => pv_url(),
         'description' => $pageDesc,
         'applicationCategory' => 'DesignApplication',
@@ -35,7 +35,7 @@ $pageSchema = ['@context' => 'https://schema.org', '@graph' => [
 $start = $acct && $acct['email_verified_at'] ? pv_url('app.php') : pv_url('signup.php');
 $extra = '<meta name="description" content="' . e($pageDesc) . '">' . "\n"
     . '<link rel="canonical" href="' . e($canonicalUrl) . '">' . "\n"
-    . '<meta property="og:type" content="website"><meta property="og:site_name" content="AsrePreview by Asresoft">' . "\n"
+    . '<meta property="og:type" content="website"><meta property="og:site_name" content="Preview by Asresoft">' . "\n"
     . '<meta property="og:title" content="' . e($pageTitle) . '"><meta property="og:description" content="' . e($pageDesc) . '">' . "\n"
     . '<meta property="og:url" content="' . e($canonicalUrl) . '"><meta property="og:image" content="' . e($co) . '/assets/brand/og-image.png">' . "\n"
     . '<meta name="twitter:card" content="summary_large_image">' . "\n"
@@ -43,7 +43,7 @@ $extra = '<meta name="description" content="' . e($pageDesc) . '">' . "\n"
 pv_head($pageTitle, 'pv-land', $extra);
 ?>
 <header class="lbar">
-    <a class="logo" href="<?php echo e(pv_url()); ?>">AsrePreview <small>by Asresoft</small></a>
+    <a class="logo" href="<?php echo e(pv_url()); ?>">Preview <small>by Asresoft</small></a>
     <nav>
         <?php if ($acct && $acct['email_verified_at']): ?>
             <a class="btn pri" href="<?php echo e($start); ?>">Open my previews</a>
@@ -106,7 +106,7 @@ pv_head($pageTitle, 'pv-land', $extra);
     </section>
 </main>
 <footer class="lfoot">
-    <span>AsrePreview is made by <a href="<?php echo e($co); ?>/">Asresoft</a>, Mumbai.</span>
+    <span>Preview is made by <a href="<?php echo e($co); ?>/">Asresoft</a>, Mumbai.</span>
     <span><a href="<?php echo e(sp_config()['more_tools_url']); ?>">More free tools</a> · <a href="mailto:<?php echo e(sp_config()['contact_email']); ?>"><?php echo e(sp_config()['contact_email']); ?></a></span>
 </footer>
 <script src="<?php echo e(pv_asset('preview-phone.js')); ?>"></script>

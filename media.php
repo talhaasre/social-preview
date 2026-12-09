@@ -1,5 +1,5 @@
 <?php
-// media.php: serves AsrePreview uploads (images and videos).
+// media.php: serves Preview by Asresoft uploads (images and videos).
 // File names are random, so a file can only be fetched by someone who was
 // given a post (or its client link). Only known image and video types are
 // sent, with a fixed Content-Type, and never executed. Supports byte ranges

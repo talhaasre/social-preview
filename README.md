@@ -1,4 +1,4 @@
-# AsrePreview (social-preview)
+# Preview by Asresoft (social-preview)
 
 See an Instagram post exactly as it will look before it goes live, then send the
 client one link to approve it. Made by [Asresoft](https://asresoft.com).
@@ -36,7 +36,7 @@ Plain PHP 8 + MySQL/MariaDB. No Composer, no build step.
 3. **Files.** Upload everything in this repo into the subdomain folder
    (or clone it there over SSH: `git clone https://github.com/talhaasre/social-preview.git .`).
 4. **Database.** Use the same database as asresoft.com so the ERP can show the
-   accounts (ERP → Website → AsrePreview). The app only uses tables starting
+   accounts (ERP → Website → Preview). The app only uses tables starting
    with `pv_` and creates them on the first visit.
 5. **Settings.** Copy `config/config.sample.php` to
    `private/social-preview-config.php`. The `private` folder is the one next

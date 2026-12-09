@@ -1,4 +1,4 @@
-/* AsrePreview editor (preview/app.php). Talks to preview/api.php. */
+/* Preview by Asresoft editor (app.php). Talks to api.php. */
 (function () {
   'use strict';
   var BOOT = JSON.parse(document.getElementById('pv-boot').textContent);

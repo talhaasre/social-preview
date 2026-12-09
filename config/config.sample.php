@@ -24,7 +24,7 @@ return [
     'app_url' => 'https://preview.asresoft.com',
 
     // Names and links shown on the pages and in emails.
-    'app_name' => 'AsrePreview',
+    'app_name' => 'Preview',          // shown as "Preview by Asresoft"
     'company_name' => 'Asresoft',
     'company_url' => 'https://asresoft.com',
     'contact_url' => 'https://asresoft.com/#contact',
@@ -43,7 +43,7 @@ return [
     'smtp_user' => '',
     'smtp_pass' => '',
     'mail_from' => '',               // defaults to smtp_user
-    'mail_from_name' => 'AsrePreview',
+    'mail_from_name' => 'Preview by Asresoft',
     'mail_reply_to' => '',
 
     // Sign-up checks.

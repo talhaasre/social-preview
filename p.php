@@ -1,5 +1,5 @@
 <?php
-// p.php: the read-only client link of an AsrePreview post, /p/<token>.
+// p.php: the read-only client link of a Preview by Asresoft post, /p/<token>.
 // No login: the long random token in the address is the permission. The
 // page is never indexed.
 require __DIR__ . '/app/bootstrap.php';
@@ -21,9 +21,9 @@ header('Cache-Control: no-cache, private');
 
 if (!$row) {
     http_response_code(404);
-    pv_head('Preview not found · ' . PV_NAME, 'pv-share');
+    pv_head('Preview not found · ' . PV_FULL, 'pv-share');
     echo '<main class="share-wrap"><div class="gone"><h1>This preview isn\'t available</h1><p class="muted">The link may have been replaced with a new one, or the post was deleted. Ask the person who sent it for the latest link.</p>'
-        . '<p><a class="btn" href="' . e(pv_url()) . '">What is ' . e(PV_NAME) . '?</a></p></div></main>';
+        . '<p><a class="btn" href="' . e(pv_url()) . '">What is ' . e(PV_FULL) . '?</a></p></div></main>';
     pv_foot();
     exit;
 }
@@ -52,7 +52,7 @@ pv_head($brand['name'] . ' · ' . $post['name'] . ' · preview', 'pv-share');
         <p class="muted"><?php echo e($post['name']); ?> · <?php echo e($types[$view['type']] ?? 'Post'); ?> · preview, not posted yet</p>
     </div>
     <div id="phone"></div>
-    <p class="made">Made with <a href="<?php echo e(pv_url()); ?>?utm_source=client_link"><?php echo e(PV_NAME); ?></a>, free from <?php echo e(sp_config()['company_name']); ?></p>
+    <p class="made">Made with <a href="<?php echo e(pv_url()); ?>?utm_source=client_link"><?php echo e(PV_FULL); ?></a>. It's free.</p>
 </main>
 <script type="application/json" id="pv-post"><?php echo json_encode(['post' => $view, 'brand' => $brand], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?></script>
 <script src="<?php echo e(pv_asset('preview-phone.js')); ?>"></script>

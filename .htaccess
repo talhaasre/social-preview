@@ -1,0 +1,41 @@
+# .htaccess
+# Web root of the app (e.g. the folder of the preview.asresoft.com subdomain).
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Always HTTPS (also behind Cloudflare), except on a local computer.
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Dotfiles (except .well-known for SSL renewal) and backup files.
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+    RewriteRule \.(bak|old|orig|sql|log|ini|sh|md)$ - [F,L,NC]
+
+    # Code and settings are never served.
+    RewriteRule ^(app|config)(/|$) - [F,L]
+
+    RewriteRule ^robots\.txt$ robots.php [L]
+    RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
+    # Client links: /p/<token> shows one post read-only (see p.php)
+    RewriteRule ^p/([a-f0-9]{24})/?$ p.php?t=$1 [L,NC]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml
+</IfModule>

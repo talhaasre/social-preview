@@ -1,5 +1,5 @@
 <?php
-// app.php: the AsrePreview editor. Everything on the page talks to
+// app.php: the Preview by Asresoft editor. Everything on the page talks to
 // api.php; this file only checks the session and draws the frame.
 require __DIR__ . '/app/bootstrap.php';
 
@@ -10,7 +10,7 @@ $boot = [
     'name' => (string) $acct['full_name'],
     'contact' => sp_config()['contact_url'],
 ];
-pv_head(PV_NAME, 'pv-app');
+pv_head(PV_FULL, 'pv-app');
 ?>
 <header class="appbar">
     <a class="logo" href="<?php echo e(pv_url()); ?>"><?php echo e(PV_NAME); ?> <small>by <?php echo e(sp_config()['company_name']); ?></small></a>
