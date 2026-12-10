@@ -130,7 +130,8 @@
       var trk = scr.querySelector('.trk');
       if (trk) {
         trk.scrollLeft = view.i * trk.clientWidth;
-        trk.addEventListener('scroll', function () { var k = Math.round(trk.scrollLeft / trk.clientWidth); if (k !== view.i) { view.i = k; paintCar(); } }, {passive: true});
+        trk.addEventListener('scroll', function () { flashCnt(); var k = Math.round(trk.scrollLeft / trk.clientWidth); if (k !== view.i) { view.i = k; paintCar(); } }, {passive: true});
+        flashCnt();
       }
       if (t === 'story') {
         var N = frames(post).length;
@@ -148,6 +149,13 @@
       foot.textContent = view.tab === 'grid' ? 'Instagram shows each post as a 3:4 tile on the profile grid.' :
         nine ? (view.safe ? 'Shaded areas are roughly where Instagram covers the video with its own buttons and text.' : 'Turn on safe zones to see which parts get covered.') :
         frames(post).length > 1 ? (touch() ? 'Swipe the post to see every slide.' : 'Swipe in the phone, use the arrows, or press the left and right keys.') : '';
+    }
+    /* Like Instagram: the 2/10 counter shows while you swipe, then fades out. */
+    var cntT = null;
+    function flashCnt() {
+      var c = scr.querySelector('.cnt'); if (!c) return;
+      c.classList.add('on'); clearTimeout(cntT);
+      cntT = setTimeout(function () { c.classList.remove('on'); }, 3000);
     }
     function paintCar() {
       var N = frames(post).length, i = view.i, c = scr.querySelector('.cnt'), a = scr.querySelector('.nv.p'), b = scr.querySelector('.nv.n'), pd = scr.querySelector('.pd');
