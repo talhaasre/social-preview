@@ -155,7 +155,7 @@
     function flashCnt() {
       var c = scr.querySelector('.cnt'); if (!c) return;
       c.classList.add('on'); clearTimeout(cntT);
-      cntT = setTimeout(function () { c.classList.remove('on'); }, 3000);
+      cntT = setTimeout(function () { c.classList.remove('on'); }, 1000);
     }
     function paintCar() {
       var N = frames(post).length, i = view.i, c = scr.querySelector('.cnt'), a = scr.querySelector('.nv.p'), b = scr.querySelector('.nv.n'), pd = scr.querySelector('.pd');
