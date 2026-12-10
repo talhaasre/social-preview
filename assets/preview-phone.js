@@ -33,6 +33,7 @@
   var ic = function (n, c, st) { return '<svg class="ic ' + (c || '') + '"' + (st ? ' style="' + st + '"' : '') + ' viewBox="0 0 24 24" aria-hidden="true">' + IC[n] + '</svg>'; };
   var VF = '<svg class="vf" viewBox="0 0 24 24" role="img" aria-label="Verified"><path fill="#0095f6" d="M12 1.5l2.6 1.9 3.2-.1 1 3 2.6 1.9-1 3 1 3-2.6 1.9-1 3-3.2-.1L12 22.5l-2.6-1.9-3.2.1-1-3L2.6 15.8l1-3-1-3 2.6-1.9 1-3 3.2.1z"/><path d="m7.8 12.2 2.8 2.8 5.6-5.6" stroke="#fff" stroke-width="2" fill="none"/></svg>';
   var safeUrl = function (u) { u = String(u || ''); return /^(https?:\/\/|\/|blob:)/.test(u) ? u : ''; };
+  var touch = function () { return window.matchMedia && matchMedia('(pointer: coarse)').matches; };
   var reduce = function () { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; };
   var TYPE_LABEL = {single: 'Post', carousel: 'Carousel', reel: 'Reel', story: 'Story'};
 
@@ -146,7 +147,7 @@
         (nine && view.tab === 'post' ? '<button type="button" class="tbtn' + (view.safe ? ' on' : '') + '" data-safe>Safe zones</button>' : '');
       foot.textContent = view.tab === 'grid' ? 'Instagram shows each post as a 3:4 tile on the profile grid.' :
         nine ? (view.safe ? 'Shaded areas are roughly where Instagram covers the video with its own buttons and text.' : 'Turn on safe zones to see which parts get covered.') :
-        frames(post).length > 1 ? 'Swipe in the phone, use the arrows, or press the left and right keys.' : '';
+        frames(post).length > 1 ? (touch() ? 'Swipe the post to see every slide.' : 'Swipe in the phone, use the arrows, or press the left and right keys.') : '';
     }
     function paintCar() {
       var N = frames(post).length, i = view.i, c = scr.querySelector('.cnt'), a = scr.querySelector('.nv.p'), b = scr.querySelector('.nv.n'), pd = scr.querySelector('.pd');

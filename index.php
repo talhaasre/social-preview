@@ -65,18 +65,28 @@ pv_head($pageTitle, 'pv-land', $extra);
             </div>
             <p class="fine">Free for one brand. No credit card. We never connect to your Instagram account.</p>
         </div>
-        <div class="lhero-pic"><div id="demo"></div></div>
+        <div class="lhero-pic">
+            <div class="demo-tabs" role="group" aria-label="Try a format">
+                <button type="button" class="on" data-demo="car">Carousel</button>
+                <button type="button" data-demo="story">Story</button>
+                <button type="button" data-demo="ad">Ad</button>
+                <button type="button" data-demo="grid">Grid</button>
+                <button type="button" data-demo="dark" aria-pressed="false">Dark</button>
+            </div>
+            <div id="demo"></div>
+            <p class="demo-note">A real Asresoft carousel. Swipe it.</p>
+        </div>
     </section>
 
     <section class="lsec">
         <h2>Every format Instagram has</h2>
         <div class="lcards">
-            <article><h3>Carousels</h3><p>Up to 20 slides with swipe, arrows, dots and the 1/10 counter. You get a warning when a slide will be cropped.</p></article>
-            <article><h3>Single posts</h3><p>4:5, 1:1, 3:4 and 1.91:1, with the export size in pixels for each.</p></article>
-            <article><h3>Reels</h3><p>Your video full screen with the like, comment and share buttons, the caption and the audio line on top.</p></article>
-            <article><h3>Stories</h3><p>Several frames with the progress bars, tap to go forward or back, and the reply bar.</p></article>
-            <article><h3>Sponsored ads</h3><p>The "Sponsored" label and the ad button, like Shop now or Learn more, in the feed, reels and stories.</p></article>
-            <article><h3>Profile grid</h3><p>See how your posts sit together on the profile, cropped to Instagram's 3:4 tiles.</p></article>
+            <article><span class="li"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7.5" y="3.5" width="13" height="13" rx="2"/><path d="M16.5 20.5h-11a2 2 0 0 1-2-2v-11"/></svg></span><h3>Carousels</h3><p>Up to 20 slides with swipe, arrows, dots and the 1/10 counter. You get a warning when a slide will be cropped.</p></article>
+            <article><span class="li"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><circle cx="9" cy="9" r="1.8"/><path d="m20.5 15-5-5-9 10.5"/></svg></span><h3>Single posts</h3><p>4:5, 1:1, 3:4 and 1.91:1, with the export size in pixels for each.</p></article>
+            <article><span class="li"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M3.5 8.5h17M8.5 3.5l3 5M14 3.5l3 5M10.5 12v5l4-2.5z"/></svg></span><h3>Reels</h3><p>Your video full screen with the like, comment and share buttons, the caption and the audio line on top.</p></article>
+            <article><span class="li"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke-dasharray="4 2.2"/><path d="M12 8v8M8 12h8"/></svg></span><h3>Stories</h3><p>Several frames with the progress bars, tap to go forward or back, and the reply bar.</p></article>
+            <article><span class="li"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></span><h3>Sponsored ads</h3><p>The "Sponsored" label and the ad button, like Shop now or Learn more, in the feed, reels and stories.</p></article>
+            <article><span class="li"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3.5h17v17h-17zM9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/></svg></span><h3>Profile grid</h3><p>See how your posts sit together on the profile, cropped to Instagram's 3:4 tiles.</p></article>
         </div>
     </section>
 
@@ -105,6 +115,9 @@ pv_head($pageTitle, 'pv-land', $extra);
         <a class="btn pri big" href="<?php echo e(sp_config()['contact_url']); ?>">Talk to Asresoft</a>
     </section>
 </main>
+<div class="mcta" id="mcta" hidden>
+    <a class="btn pri big" href="<?php echo e($start); ?>"><?php echo $acct && $acct['email_verified_at'] ? 'Open my previews' : 'Create a free account'; ?></a>
+</div>
 <footer class="lfoot">
     <span>Preview is made by <a href="<?php echo e($co); ?>/">Asresoft</a>, Mumbai.</span>
     <span><a href="<?php echo e(sp_config()['more_tools_url']); ?>">More free tools</a> · <a href="mailto:<?php echo e(sp_config()['contact_email']); ?>"><?php echo e(sp_config()['contact_email']); ?></a></span>
@@ -112,9 +125,44 @@ pv_head($pageTitle, 'pv-land', $extra);
 <script src="<?php echo e(pv_asset('preview-phone.js')); ?>"></script>
 <script>
 (function () {
-  PVPhone.mount(document.getElementById('demo'), {emptyHTML: '<div class="empty">Your designs show here</div>'})
-    .set({type: 'carousel', ratio: '4:5', caption: 'Your caption, #hashtags and @mentions show here, just like on Instagram.', media: []},
-         {name: 'Your brand', handle: 'your.brand'}, []);
+  var A = <?php echo json_encode(pv_url('assets/demo/'), JSON_UNESCAPED_SLASHES); ?>;
+  var img = function (f, h) { return {url: A + f + '.webp', kind: 'image', w: 720, h: h || 900}; };
+  var brand = {name: 'Asresoft', handle: 'asresoft', avatar: A + 'avatar.webp'};
+  var P = {
+    car: {name: '5 reasons', type: 'carousel', ratio: '4:5', location: 'Mumbai, India', likes: '1,284', comments: '86',
+      caption: '5 reasons your ads get scrolled past, and the fix for each one. Save this for your next campaign. #marketing #instagramtips @asresoft',
+      media: [img('slide-1'), img('slide-2'), img('slide-3'), img('slide-4')]},
+    story: {name: 'Story', type: 'story', ratio: '9:16', media: [img('story', 1280)]},
+    ad: {name: 'Website offer', type: 'single', ratio: '4:5', sponsored: true, cta: 'Learn more', likes: '942', comments: '51',
+      caption: 'Your own online store, ready to sell. Website at ₹5,999 with hosting free for the first year. #ecommerce #smallbusiness',
+      media: [img('ad')]}
+  };
+  var grid = [P.car, P.ad].concat([1, 2, 3, 4].map(function (n) { return {name: 'Post ' + n, type: 'single', media: [img('grid-' + n)]}; }));
+  var el = document.getElementById('demo');
+  var ph = PVPhone.mount(el, {grid: true});
+  var note = document.querySelector('.demo-note');
+  var notes = {car: 'A real Asresoft carousel. Swipe it.', story: 'Stories with the progress bars and the reply bar.', ad: 'Sponsored label and the ad button.', grid: 'How the posts sit together on the profile.'};
+  var show = function (k) {
+    ph.set(P[k === 'grid' ? 'car' : k], brand, grid);
+    if (k === 'grid') el.querySelector('[data-tab=grid]').click();
+    if (dark !== (el.querySelector('.pvp-phone').classList.contains('dk'))) el.querySelector('[data-dark]').click();
+    note.textContent = notes[k];
+  };
+  var dark = false, cur = 'car';
+  document.querySelector('.demo-tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.demo === 'dark') { dark = !dark; b.setAttribute('aria-pressed', dark); b.classList.toggle('on', dark); }
+    else { cur = b.dataset.demo; this.querySelectorAll('[data-demo]:not([data-demo=dark])').forEach(function (x) { x.classList.toggle('on', x === b); }); }
+    show(cur);
+  });
+  show('car');
+
+  // Phones: a "Create account" bar once the hero buttons scroll away.
+  var bar = document.getElementById('mcta'), hero = document.querySelector('.lhero .row');
+  if (bar && hero && 'IntersectionObserver' in window) {
+    bar.hidden = false;
+    new IntersectionObserver(function (en) { bar.classList.toggle('on', !en[0].isIntersecting && en[0].boundingClientRect.top < 0); }).observe(hero);
+  }
 })();
 </script>
 <?php pv_foot();

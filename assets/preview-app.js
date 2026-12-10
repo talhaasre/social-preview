@@ -76,7 +76,7 @@
       // Share
       h += '<div class="box share"><h2>Client link</h2><p class="muted sm">Anyone with this link sees this post read-only, without signing in. Changes you make show up when they reload.</p>' +
         '<div class="share-row"><input type="text" readonly value="' + esc(p.share) + '" id="shareUrl" aria-label="Client link"><button type="button" class="btn pri" data-copy>Copy</button></div>' +
-        '<div class="row"><a class="btn" target="_blank" rel="noopener" href="' + esc(p.share) + '">Open</a><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent('Here is the preview of the post: ' + p.share) + '">Send on WhatsApp</a><button type="button" class="btn link" data-relink>Make a new link</button></div>' +
+        '<div class="row">' + (navigator.share ? '<button type="button" class="btn" data-share>Share…</button>' : '') + '<a class="btn" target="_blank" rel="noopener" href="' + esc(p.share) + '">Open</a><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent('Here is the preview of the post: ' + p.share) + '">Send on WhatsApp</a><button type="button" class="btn link" data-relink>Make a new link</button></div>' +
         '<p class="fine">' + (p.views ? 'Opened ' + p.views + ' time' + (p.views === 1 ? '' : 's') + '.' : 'Not opened yet.') + ' A new link stops the old one from working.</p></div>';
       // Type + name
       h += '<div class="box"><h2>Post type</h2><div class="seg">' + Object.keys(TYPES).map(function (k) { return '<button type="button" data-type="' + k + '" class="' + (d.type === k ? 'on' : '') + '">' + TYPES[k][0] + '<small>' + TYPES[k][1] + '</small></button>'; }).join('') + '</div>' +
@@ -197,6 +197,9 @@
         S.post = brandPosts()[0] || null; renderAll(); status('Post deleted');
       }).catch(function (er) { status(er.message); });
     }
+    else if ('share' in d && p && navigator.share) {
+      navigator.share({title: (S.brand ? S.brand.name + ' · ' : '') + p.name, text: 'Here is the preview of the post:', url: p.share}).catch(function () {});
+    }
     else if ('copy' in d && p) {
       var inp = $('#shareUrl');
       (navigator.clipboard ? navigator.clipboard.writeText(p.share) : Promise.reject()).then(function () { t.textContent = 'Copied'; },
@@ -252,6 +255,16 @@
       if (ev === 'drop' && e.dataTransfer && e.dataTransfer.files.length) upload(e.dataTransfer.files, 'media');
     });
   });
+
+  /* ---------- phones: Edit / Preview switch ---------- */
+  var APP = $('#app'), MT = $('#mtabs');
+  function mode(m) {
+    APP.classList.toggle('m-edit', m === 'edit'); APP.classList.toggle('m-prev', m === 'prev');
+    if (MT) MT.querySelectorAll('button').forEach(function (b) { var on = b.dataset.m === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    if (m === 'prev') { flush(); paintPhone(true); }
+    window.scrollTo(0, 0);
+  }
+  if (MT) MT.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) mode(b.dataset.m); });
 
   load();
 })();
