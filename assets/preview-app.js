@@ -6,12 +6,14 @@
   var ED = $('#ed'), ST = $('#st');
   var TYPES = {single: ['Single image', 'Feed post'], carousel: ['Carousel', 'Up to 20 slides'], reel: ['Reel', '9:16 video'], story: ['Story', '9:16 frames']};
   var RATIOS = {'4:5': [4 / 5, '1080 × 1350'], '1:1': [1, '1080 × 1080'], '3:4': [3 / 4, '1080 × 1440'], '1.91:1': [1.91, '1080 × 566']};
+  var EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var EYE_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
   var S = {brands: [], posts: [], limits: {}, used: 0, brand: null, post: null, dirty: false, saving: null, timer: null, uploading: 0};
 
   var phone = PVPhone.mount($('#phone'), {
     grid: true,
     noPost: 'Create a post to see it here.',
-    emptyHTML: '<div class="empty"><label class="up-empty">Add images or videos<small>or drop them here</small><input type="file" accept="image/*,video/*" multiple data-up="media"></label></div>',
+    emptyHTML: '<div class="empty"><label class="up-empty">Add images, videos or a .zip<small>or drop them here</small><input type="file" accept="image/*,video/*,.zip,application/zip" multiple data-up="media"></label></div>',
     onPick: function (p) { if (p) { select(p.id); } }
   });
 
@@ -83,14 +85,18 @@
         '<div class="grid2"><label class="f">Post name (only you see this)<input type="text" data-k="name" maxlength="120" value="' + esc(p.name) + '"></label>' +
         (feedT ? '<label class="f">Shape<select data-k="ratio">' + Object.keys(RATIOS).map(function (k) { return '<option value="' + k + '"' + (d.ratio === k ? ' selected' : '') + '>' + k + ' · ' + RATIOS[k][1] + ' px</option>'; }).join('') + '</select></label>' : '<p class="fine">Reels and stories are 9:16. Export at 1080 × 1920 px.</p>') + '</div></div>';
       // Media
+      var vis = 0;
       var ms = (d.media || []).map(function (m, k) {
-        var r = m.w && m.h ? m.w / m.h : 0, bad = r && Math.abs(r / target - 1) > 0.03, off = (d.type === 'single' || d.type === 'reel') && k > 0;
-        return '<div class="mi"><div class="th">' + (m.kind === 'video' ? '<video src="' + esc(m.url) + '" muted preload="metadata"></video>' : '<img src="' + esc(m.url) + '" alt="" loading="lazy">') + '<span class="n">' + (k + 1) + '</span></div>' +
-          '<div class="' + (bad || off ? 'w' : 'ok') + '">' + (off ? 'Not shown' : bad ? 'Will be cropped' : m.w ? m.w + '×' + m.h : (m.kind === 'video' ? 'Video' : '')) + '</div>' +
-          '<div class="ctl"><button type="button" data-mv="' + k + ',-1" aria-label="Move left">‹</button><button type="button" data-rm="' + k + '" aria-label="Remove">✕</button><button type="button" data-mv="' + k + ',1" aria-label="Move right">›</button></div></div>';
+        var r = m.w && m.h ? m.w / m.h : 0, bad = r && Math.abs(r / target - 1) > 0.03;
+        var pos = m.hide ? 0 : ++vis, off = !m.hide && (d.type === 'single' || d.type === 'reel') && pos > 1;
+        return '<div class="mi' + (m.hide ? ' hid' : '') + '"><div class="th">' + (m.kind === 'video' ? '<video src="' + esc(m.url) + '" muted preload="metadata"></video>' : '<img src="' + esc(m.url) + '" alt="" loading="lazy">') + '<span class="n">' + (m.hide ? 'Hidden' : pos) + '</span></div>' +
+          '<div class="' + (bad || off ? 'w' : 'ok') + '">' + (m.hide ? 'Not in the preview' : off ? 'Not shown' : bad ? 'Will be cropped' : m.w ? m.w + '×' + m.h : (m.kind === 'video' ? 'Video' : '')) + '</div>' +
+          '<div class="ctl"><button type="button" data-mv="' + k + ',-1" aria-label="Move left">‹</button>' +
+          '<button type="button" data-eye="' + k + '" aria-pressed="' + !m.hide + '" aria-label="' + (m.hide ? 'Show in preview' : 'Hide from preview') + '" title="' + (m.hide ? 'Show in preview' : 'Hide from preview') + '">' + (m.hide ? EYE_OFF : EYE) + '</button>' +
+          '<button type="button" data-rm="' + k + '" aria-label="Remove">✕</button><button type="button" data-mv="' + k + ',1" aria-label="Move right">›</button></div></div>';
       }).join('');
       h += '<div class="box"><h2>' + (d.type === 'carousel' ? 'Slides' : d.type === 'story' ? 'Story frames' : d.type === 'reel' ? 'Video' : 'Image') + '</h2>' +
-        '<label class="drop" id="drop">Upload images or videos<span>Click to choose, or drop files here. ' + (feedT ? 'Export at ' + rr[1] + ' px. ' : '') + (d.type === 'carousel' ? 'The first slide sets the shape of every slide. ' : '') + 'Images up to ' + S.limits.image_mb + ' MB, videos up to ' + S.limits.video_mb + ' MB.</span><input type="file" accept="image/*,video/*" multiple data-up="media" class="vh"></label>' +
+        '<label class="drop" id="drop">Upload images, videos or a .zip<span>Click to choose, or drop files, folders or a zip (up to 300 MB) here. Each folder in a zip becomes its own post. ' + (feedT ? 'Export at ' + rr[1] + ' px. ' : '') + (d.type === 'carousel' ? 'The first slide sets the shape of every slide. ' : '') + 'Images up to ' + S.limits.image_mb + ' MB, videos up to ' + S.limits.video_mb + ' MB.</span><input type="file" accept="image/*,video/*,.zip,application/zip" multiple data-up="media" class="vh"></label>' +
         '<div class="media">' + ms + '</div><p class="fine" id="upst"></p></div>';
       // Details
       h += '<div class="box"><h2>Caption and details</h2><label class="f">Caption (hashtags and @mentions turn blue)<textarea data-k="caption" maxlength="2200">' + esc(d.caption) + '</textarea></label>' +
@@ -144,34 +150,178 @@
       el.src = u;
     });
   }
-  function upload(files, what) {
-    var list = Array.prototype.filter.call(files, function (f) { return what === 'avatar' ? /^image\//.test(f.type) : /^(image|video)\//.test(f.type); });
-    var p = cur(); if (!list.length || (what === 'media' && !p)) return;
-    if (what === 'media') {
-      var room = S.limits.frames - (p.data.media || []).length;
-      if (room <= 0) { status('A post can have up to ' + S.limits.frames + ' images or videos.'); return; }
-      list = list.slice(0, room);
-    }
-    var n = 0, chain = Promise.resolve();
+  /* Turns what was chosen or dropped (files, folders, .zip files) into
+     groups: loose files go to the open post, and each folder (in a zip or
+     dropped from the computer) becomes a post of its own. */
+  var MIME = {jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', mp4: 'video/mp4', mov: 'video/quicktime', m4v: 'video/mp4', webm: 'video/webm'};
+  var ZIP_MAX = 300 * 1048576;
+  var extOf = function (n) { var m = /\.([a-z0-9]+)$/i.exec(n || ''); return m ? m[1].toLowerCase() : ''; };
+  var isZip = function (f) { return extOf(f.name) === 'zip' || /zip/.test(f.type || ''); };
+  var junk = function (path) { return /(^|\/)(__MACOSX|\.)|(^|\/)(Thumbs\.db|desktop\.ini)$/i.test(path); };
+  var natural = function (a, b) { return a.path.localeCompare(b.path, undefined, {numeric: true, sensitivity: 'base'}); };
+  var media = function (f) { return /^(image|video)\//.test(f.type) || !!MIME[extOf(f.name)]; };
+  function asFile(blob, name) { var t = blob.type || MIME[extOf(name)] || ''; return new File([blob], name.split('/').pop(), {type: t}); }
+
+  var fflateReady = null;
+  function loadFflate() {
+    if (window.fflate) return Promise.resolve(window.fflate);
+    if (!fflateReady) fflateReady = new Promise(function (res, rej) {
+      var sc = document.createElement('script'); sc.src = BOOT.fflate; sc.onload = function () { res(window.fflate); }; sc.onerror = function () { fflateReady = null; rej(new Error('Could not load the unzip tool. Check your connection.')); };
+      document.head.appendChild(sc);
+    });
+    return fflateReady;
+  }
+  /* Streams the zip, so a 300 MB file never sits in memory twice. */
+  function unzip(file, base) {
+    if (file.size > ZIP_MAX) return Promise.reject(new Error(file.name + ' is larger than 300 MB.'));
+    return loadFflate().then(function (ff) {
+      return new Promise(function (res, rej) {
+        var out = [], pending = 0, ended = false, read = 0;
+        var finish = function () {
+          if (!ended || pending !== 0) return;
+          // A zip that wraps everything in one folder ("campaign/...") counts as loose files.
+          var tops = {}; out.forEach(function (x) { tops[x.path.split('/')[0]] = 1; });
+          var k = Object.keys(tops);
+          if (k.length === 1 && out.every(function (x) { return x.path.indexOf('/') > 0; })) out.forEach(function (x) { x.path = x.path.slice(k[0].length + 1); });
+          out.forEach(function (x) { if (base) x.path = base + '/' + x.path; });
+          res(out);
+        };
+        var uz = new ff.Unzip(function (entry) {
+          var path = entry.name;
+          if (/\/$/.test(path) || junk(path) || !MIME[extOf(path)]) return;
+          var parts = []; pending++;
+          entry.ondata = function (err, chunk, final) {
+            if (err) { rej(err); return; }
+            parts.push(chunk);
+            if (final) { out.push({path: path, file: asFile(new Blob(parts), path)}); pending--; finish(); }
+          };
+          entry.start();
+        });
+        uz.register(ff.UnzipInflate);
+        var reader = file.stream().getReader();
+        (function pump() {
+          reader.read().then(function (r) {
+            if (r.done) { uz.push(new Uint8Array(0), true); ended = true; finish(); return; }
+            read += r.value.length; progress('Unzipping ' + file.name, read / file.size);
+            uz.push(r.value); pump();
+          }).catch(rej);
+        })();
+      });
+    });
+  }
+  /* Folders dropped from the computer (Chrome, Edge, Safari, Firefox). */
+  function walk(entry, path) {
+    return new Promise(function (res) {
+      if (entry.isFile) { entry.file(function (f) { res([{path: path + f.name, file: f}]); }, function () { res([]); }); return; }
+      if (!entry.isDirectory) { res([]); return; }
+      var rd = entry.createReader(), all = [];
+      (function more() {
+        rd.readEntries(function (ents) {
+          if (!ents.length) { Promise.all(all).then(function (l) { res([].concat.apply([], l)); }); return; }
+          ents.forEach(function (en) { all.push(walk(en, path + entry.name + '/')); }); more();
+        }, function () { res([]); });
+      })();
+    });
+  }
+  function collect(input) {
+    // input: FileList / File[] or a DataTransfer
+    var items = input && input.items && input.items.length && input.items[0].webkitGetAsEntry ? Array.prototype.map.call(input.items, function (it) { return it.webkitGetAsEntry(); }).filter(Boolean) : null;
+    var start = items ? Promise.all(items.map(function (en) { return walk(en, ''); })).then(function (l) { return [].concat.apply([], l); })
+      : Promise.resolve(Array.prototype.map.call(input.files || input, function (f) { return {path: f.webkitRelativePath || f.name, file: f}; }));
+    return start.then(function (list) {
+      var chain = Promise.resolve([]);
+      list.filter(function (x) { return !junk(x.path); }).forEach(function (x) {
+        chain = chain.then(function (acc) {
+          if (isZip(x.file)) {
+            var base = x.path.replace(/\.zip$/i, '').split('/').slice(0, -1).join('/');
+            return unzip(x.file, base).then(function (l) { return acc.concat(l); });
+          }
+          return media(x.file) ? acc.concat([{path: x.path, file: x.file.type ? x.file : asFile(x.file, x.file.name)}]) : acc;
+        });
+      });
+      return chain;
+    }).then(function (list) {
+      list.sort(natural);
+      var groups = {'': []};
+      list.forEach(function (x) { var i = x.path.indexOf('/'); var g = i > 0 ? x.path.slice(0, i) : ''; (groups[g] = groups[g] || []).push(x.file); });
+      return groups;
+    });
+  }
+
+  function progress(text, frac) {
+    var el = $('#upq');
+    if (!el) { el = document.createElement('div'); el.id = 'upq'; el.setAttribute('role', 'status'); el.innerHTML = '<span></span><i><b></b></i>'; document.body.appendChild(el); }
+    if (text === null) { el.remove(); return; }
+    el.querySelector('span').textContent = text;
+    el.querySelector('b').style.width = Math.max(2, Math.min(100, Math.round((frac || 0) * 100))) + '%';
+  }
+
+  function ingest(input) {
+    if (!S.brand) return;
     S.uploading++;
+    progress('Reading files…', 0);
+    collect(input).then(function (groups) {
+      var names = Object.keys(groups).filter(function (g) { return groups[g].length; });
+      if (!names.length) { status('No images or videos found. Use JPG, PNG, WebP, GIF, MP4, MOV or WebM.'); return; }
+      var total = names.reduce(function (n, g) { return n + Math.min(groups[g].length, S.limits.frames); }, 0), done = 0, skipped = 0, chain = flush();
+      var tick = function (label) { done++; progress('Uploading ' + done + ' of ' + total + (label ? ' · ' + label : ''), done / total); };
+      names.forEach(function (g) {
+        chain = chain.then(function () {
+          var files = groups[g];
+          if (g === '') {
+            var p = cur();
+            if (p) return sendTo(p, files, null, tick).then(function (n) { skipped += n; });
+          }
+          if (brandPosts().length >= S.limits.posts) { skipped += files.length; return; }
+          var vids = files.filter(function (f) { return /^video\//.test(f.type); }).length;
+          var type = files.length === 1 ? (vids ? 'reel' : 'single') : 'carousel';
+          return api('post_create', {brand_id: S.brand.id, name: (g || 'Post ' + (brandPosts().length + 1)).slice(0, 120), data: {type: type, ratio: '4:5'}}).then(function (j) {
+            S.posts.unshift(j.post); S.post = j.post; renderAll();
+            return sendTo(j.post, files, g, tick).then(function (n) { skipped += n; });
+          });
+        });
+      });
+      return chain.then(function () {
+        var made = names.filter(function (g) { return g; }).length;
+        status((made ? made + ' post' + (made > 1 ? 's' : '') + ' made from folders. ' : '') + (skipped ? skipped + ' file' + (skipped > 1 ? 's' : '') + ' skipped (20 per post, 50 posts).' : 'Upload done'));
+      });
+    }).catch(function (e) { status(e.message || 'Upload failed.'); })
+      .then(function () { S.uploading--; progress(null); renderAll(); });
+  }
+
+  /* Uploads files one by one (keeps their order) into post p. Returns how many did not fit. */
+  function sendTo(p, files, label, tick) {
+    var room = S.limits.frames - ((p.data && p.data.media) || []).length;
+    var list = files.slice(0, Math.max(0, room)), chain = Promise.resolve();
     list.forEach(function (f) {
       chain = chain.then(function () {
-        n++; var u = $('#upst'); if (u) u.textContent = 'Uploading ' + n + ' of ' + list.length + '…'; status('Uploading…');
         return probe(f).then(function (d) {
-          var fd = new FormData(); fd.append('file', f); fd.append('w', d.w); fd.append('h', d.h);
+          var fd = new FormData(); fd.append('file', f, f.name); fd.append('w', d.w); fd.append('h', d.h);
           return api('upload', fd, true);
         }).then(function (j) {
           S.used = j.used;
-          if (what === 'avatar') {
-            return api('brand_update', {id: S.brand.id, avatar: j.media.f}).then(function (r) { replaceBrand(r.brand); });
-          }
           var q = S.posts.filter(function (x) { return x.id === p.id; })[0]; if (!q) return;
           q.data.media = (q.data.media || []).concat([j.media]);
-          if (q === cur()) { touch(); renderAll(); } else { return api('post_save', {id: q.id, name: q.name, data: q.data}); }
-        }).catch(function (e) { status(f.name + ': ' + e.message); });
+          if (q === cur()) { touch(); } else { return api('post_save', {id: q.id, name: q.name, data: q.data}); }
+        }).catch(function (e) { status(f.name + ': ' + e.message); })
+          .then(function () { tick(label); if (cur() && cur().id === p.id) paintPhone(true); });
       });
     });
-    chain.then(function () { S.uploading--; var u = $('#upst'); if (u) u.textContent = ''; if (!S.dirty) status('All changes saved'); });
+    return chain.then(function () { if (cur() && cur().id === p.id) { renderAll(); return flush().then(function () { return files.length - list.length; }); } return files.length - list.length; });
+  }
+
+  function upload(files, what) {
+    if (what !== 'avatar') { ingest(files); return; }
+    var f = Array.prototype.filter.call(files, function (x) { return /^image\//.test(x.type); })[0];
+    if (!f) return;
+    S.uploading++; status('Uploading…');
+    probe(f).then(function (d) {
+      var fd = new FormData(); fd.append('file', f); fd.append('w', d.w); fd.append('h', d.h);
+      return api('upload', fd, true);
+    }).then(function (j) {
+      S.used = j.used;
+      return api('brand_update', {id: S.brand.id, avatar: j.media.f}).then(function (r) { replaceBrand(r.brand); });
+    }).catch(function (e) { status(e.message); }).then(function () { S.uploading--; });
   }
   function replaceBrand(b) {
     S.brands = S.brands.map(function (x) { return x.id === b.id ? b : x; });
@@ -212,6 +362,7 @@
         .catch(function (er) { status(er.message); });
     }
     else if (d.type && p) { p.data.type = d.type; touch(); renderAll(); }
+    else if (d.eye && p) { var it = p.data.media[+d.eye]; if (it) { if (it.hide) delete it.hide; else it.hide = true; touch(); renderAll(); } }
     else if (d.rm && p) { p.data.media.splice(+d.rm, 1); touch(); renderAll(); }
     else if (d.mv && p) {
       var a = d.mv.split(',').map(Number), k = a[0], j = k + a[1], M = p.data.media;
@@ -252,7 +403,8 @@
       e.preventDefault();
       var z = e.target.closest && e.target.closest('#drop, .empty');
       if (z) z.classList.toggle('over', ev === 'dragover');
-      if (ev === 'drop' && e.dataTransfer && e.dataTransfer.files.length) upload(e.dataTransfer.files, 'media');
+      document.body.classList.toggle('dragging', ev === 'dragover');
+      if (ev === 'drop' && e.dataTransfer && (e.dataTransfer.files.length || e.dataTransfer.items.length)) ingest(e.dataTransfer);
     });
   });
 

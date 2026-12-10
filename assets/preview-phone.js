@@ -45,7 +45,7 @@
     root.innerHTML = '<div class="pvp-tabs"></div><div class="pvp-phone"><div class="pvp-scr"></div></div><p class="pvp-foot"></p>';
     var tabs = root.querySelector('.pvp-tabs'), phone = root.querySelector('.pvp-phone'), scr = root.querySelector('.pvp-scr'), foot = root.querySelector('.pvp-foot');
 
-    var media = function (p) { return (p.media || []).filter(function (m) { return safeUrl(m.url); }); };
+    var media = function (p) { return (p.media || []).filter(function (m) { return !m.hide && safeUrl(m.url); }); };
     var frames = function (p) { var m = media(p); return p.type === 'single' || p.type === 'reel' ? m.slice(0, 1) : m; };
     var handle = function () { return esc(((brand && (brand.handle || brand.name)) || 'your.brand').replace(/^@/, '')); };
     var mediaEl = function (m, attrs) {

@@ -36,7 +36,7 @@ if (!isset($seen[$row['id']]) && empty($_SESSION['pv_account_id'])) {
     $_SESSION['pv_seen'] = array_slice($seen, -50, null, true);
 }
 
-$post = pv_post_public($row);
+$post = pv_post_public($row, true);
 $brand = pv_brand_public(['id' => $row['brand_id'], 'name' => $row['b_name'], 'handle' => $row['b_handle'], 'avatar' => $row['b_avatar'], 'verified' => $row['b_verified']]);
 $d = $post['data'];
 $view = ['name' => $post['name'], 'type' => $d['type'] ?? 'carousel', 'ratio' => $d['ratio'] ?? '4:5', 'caption' => $d['caption'] ?? '',

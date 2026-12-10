@@ -326,9 +326,13 @@ function pv_clean_post(PDO $pdo, $accountId, array $in)
         'media' => [],
     ];
     $files = [];
+    $hidden = [];
     foreach ((array) ($in['media'] ?? []) as $m) {
         if (is_array($m) && pv_file_valid($m['f'] ?? null)) {
             $files[] = $m['f'];
+            if (!empty($m['hide'])) {
+                $hidden[$m['f']] = true;
+            }
         }
     }
     $files = array_slice($files, 0, pv_limits()['frames']);
@@ -342,21 +346,33 @@ function pv_clean_post(PDO $pdo, $accountId, array $in)
         }
         foreach ($files as $f) {
             if (isset($own[$f])) {
-                $out['media'][] = ['f' => $f, 'kind' => $own[$f]['kind'], 'w' => (int) $own[$f]['width'], 'h' => (int) $own[$f]['height']];
+                $item = ['f' => $f, 'kind' => $own[$f]['kind'], 'w' => (int) $own[$f]['width'], 'h' => (int) $own[$f]['height']];
+                if (isset($hidden[$f])) {
+                    $item['hide'] = true; // kept in the post, left out of the preview
+                }
+                $out['media'][] = $item;
             }
         }
     }
     return $out;
 }
 
-/** Post as the browser sees it (media with URLs). */
-function pv_post_public(array $row)
+/** Post as the browser sees it (media with URLs). For the client link
+ *  ($forClient) hidden images and videos are left out completely. */
+function pv_post_public(array $row, $forClient = false)
 {
     $d = json_decode((string) $row['data'], true) ?: [];
     $media = [];
     foreach ((array) ($d['media'] ?? []) as $m) {
         if (pv_file_valid($m['f'] ?? null)) {
-            $media[] = ['f' => $m['f'], 'url' => pv_media_url($m['f']), 'kind' => $m['kind'] === 'video' ? 'video' : 'image', 'w' => (int) $m['w'], 'h' => (int) $m['h']];
+            if (!empty($m['hide']) && $forClient) {
+                continue;
+            }
+            $item = ['f' => $m['f'], 'url' => pv_media_url($m['f']), 'kind' => $m['kind'] === 'video' ? 'video' : 'image', 'w' => (int) $m['w'], 'h' => (int) $m['h']];
+            if (!empty($m['hide'])) {
+                $item['hide'] = true;
+            }
+            $media[] = $item;
         }
     }
     $d['media'] = $media;

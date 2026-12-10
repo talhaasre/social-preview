@@ -6,6 +6,7 @@ require __DIR__ . '/app/bootstrap.php';
 $acct = pv_require($pdo);
 $boot = [
     'api' => pv_url('api.php'),
+    'fflate' => pv_asset('fflate.min.js'),
     'csrf' => csrf_token(),
     'name' => (string) $acct['full_name'],
     'contact' => sp_config()['contact_url'],
