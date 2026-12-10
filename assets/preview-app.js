@@ -34,7 +34,7 @@
   var mb = function (b) { return (b / 1048576).toFixed(b < 10485760 ? 1 : 0) + ' MB'; };
   var brandPosts = function () { return S.posts.filter(function (p) { return S.brand && p.brand_id === S.brand.id; }); };
   var cur = function () { return S.post; };
-  var flat = function (p) { var d = p.data; return {name: p.name, type: d.type, ratio: d.ratio, caption: d.caption, location: d.location, likes: d.likes, comments: d.comments, audio: d.audio, sponsored: d.sponsored, cta: d.cta, media: d.media}; };
+  var flat = function (p) { var d = p.data; return {id: p.id, name: p.name, type: d.type, ratio: d.ratio, caption: d.caption, location: d.location, likes: d.likes, comments: d.comments, audio: d.audio, sponsored: d.sponsored, cta: d.cta, media: d.media}; };
 
   function load() {
     api('state').then(function (j) {
